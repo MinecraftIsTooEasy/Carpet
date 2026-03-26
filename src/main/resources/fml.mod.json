@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "carpet",
+  "version": "${version}",
+  "depends": {
+    "fishmodloader": ">=3.0.0"
+  },
+  "environment": "*",
+  "name": "Carpet",
+  "description": "",
+  "authors": [
+    "gnembon, ...",
+    "Inf1nlty"
+  ],
+  "license": "MIT",
+  "icon": "assets/carpet/icon.png",
+  "entrypoints": {
+    "main": [
+      "com.inf1nlty.carpet.CarpetMod"
+    ]
+  },
+  "mixins": [
+    "carpet.mixins.json"
+  ],
+  "accessWidener": "carpet.accesswidener"
+}

@@ -1,0 +1,58 @@
+commands.carpet.tick.usage=用法: /tick <freeze|step|rate|warp|health>
+commands.carpet.tick.freeze.usage=用法: /tick freeze [on|off|status]
+commands.carpet.tick.step.usage=用法: /tick step [ticks>0]
+commands.carpet.tick.rate.usage=用法: /tick rate <tps>
+commands.carpet.tick.warp.usage=用法: /tick warp <ticks>=0..
+commands.carpet.tick.health.usage=用法: /tick health [ticks>0]
+commands.carpet.tickhealth.usage=用法: /tickhealth [ticks>0]
+
+commands.carpet.tick.freeze.enabled=[Tick] 已启用冻结。
+commands.carpet.tick.freeze.disabled=[Tick] 已关闭冻结。
+commands.carpet.tick.step.only_frozen=[Tick] 仅在冻结状态下可使用 step。
+commands.carpet.tick.step.queued=[Tick] 已排队推进 %d tick(待执行=%d)。
+commands.carpet.tick.rate.current=[Tick] 当前目标 TPS: %.3f
+commands.carpet.tick.rate.set=[Tick] 目标 TPS 已设置为 %.3f
+commands.carpet.tick.clientrate.usage=用法：/tick clientrate <倍率|同步|状态>
+commands.carpet.tick.clientrate.status=[Tick] 客户端计时器速度=%.3f，自动同步=%s
+commands.carpet.tick.clientrate.set=[Tick] 客户端计时器速度设置为%.3f(手动模式)。
+commands.carpet.tick.clientrate.sync.enabled=[Tick] 客户端自动同步已启用（速度=%.3f）。
+commands.carpet.tick.clientrate.sync.disabled=[Tick] 客户端自动同步已禁用。
+commands.carpet.tick.warp.remaining=[Tick] Warp 剩余 tick: %d
+commands.carpet.tick.warp.stopped=[Tick] Warp 已停止。
+commands.carpet.tick.warp.not_active=[Tick] Warp 当前未运行。
+commands.carpet.tick.warp.started=[Tick] Warp 已启动，持续 %d tick。
+commands.carpet.tick.warp.started_callback=[Tick] Warp 已启动，持续 %d tick，回调命令="%s"。
+commands.carpet.tick.warp.finished=[Tick] Warp 已完成。
+commands.carpet.tick.warp.callback_failed=[Tick] Warp 回调命令执行失败: %s
+commands.carpet.tick.status=[Tick] frozen=%s, pendingStep=%d, targetTps=%.3f, warpRemaining=%d
+
+commands.carpet.tickhealth.started=[TickHealth] 已开始采样，持续 %d tick。
+commands.carpet.tickhealth.already_running=[TickHealth] 正在采样(剩余=%d tick)。
+commands.carpet.tickhealth.report.header=[TickHealth] %d tick 平均耗时:
+commands.carpet.tickhealth.report.line=  %s: %.3f ms/tick
+
+commands.carpet.tickhealth.section.server_tick_total=整服总 tick
+commands.carpet.tickhealth.section.update_time_entities=服务器更新主流程
+commands.carpet.tickhealth.section.world_tick=世界 tick
+commands.carpet.tickhealth.section.world_entities=实体更新
+commands.carpet.tickhealth.section.entity_tracker=实体追踪
+commands.carpet.tickhealth.section.network=网络处理
+commands.carpet.tickhealth.section.players=玩家信息同步
+commands.carpet.tickhealth.section.save=自动保存
+commands.carpet.tickhealth.section.other=其他
+
+commands.carpet.player.usage=用法: /player <spawn|kill|remove|list> ...
+commands.carpet.player.spawn.usage=用法: /player spawn <name>
+commands.carpet.player.kill.usage=用法: /player kill <name|all>
+commands.carpet.player.error.server_unavailable=[Player] 服务器不可用。
+commands.carpet.player.spawn.invalid_name=[Player] 假人名不合法: %s
+commands.carpet.player.spawn.name_in_use=[Player] 名称已被占用: %s
+commands.carpet.player.spawn.ok=[Player] 假人已生成: %s
+commands.carpet.player.kill.ok=[Player] 假人已移除: %s
+commands.carpet.player.kill.not_fake=[Player] 不是在线假人: %s
+commands.carpet.player.kill.not_found=[Player] 未找到玩家: %s
+commands.carpet.player.kill.none=[Player] 当前没有在线假人。
+commands.carpet.player.kill.all_ok=[Player] 已移除 %d 个假人。
+commands.carpet.player.list.empty=[Player] 当前没有在线假人。
+commands.carpet.player.list.header=[Player] 在线假人 (%d):
+commands.carpet.player.list.entry=  - %s

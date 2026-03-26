@@ -1,0 +1,58 @@
+commands.carpet.tick.usage=Usage: /tick <freeze|step|rate|clientrate|warp|health>
+commands.carpet.tick.freeze.usage=Usage: /tick freeze [on|off|status]
+commands.carpet.tick.step.usage=Usage: /tick step [ticks>0]
+commands.carpet.tick.rate.usage=Usage: /tick rate <tps>
+commands.carpet.tick.warp.usage=Usage: /tick warp <ticks>=0..
+commands.carpet.tick.health.usage=Usage: /tick health [ticks>0]
+commands.carpet.tickhealth.usage=Usage: /tickhealth [ticks>0]
+
+commands.carpet.tick.freeze.enabled=[Tick] Freeze enabled.
+commands.carpet.tick.freeze.disabled=[Tick] Freeze disabled.
+commands.carpet.tick.step.only_frozen=[Tick] Step is available only while frozen.
+commands.carpet.tick.step.queued=[Tick] Queued %d step ticks (pending=%d).
+commands.carpet.tick.rate.current=[Tick] Current target TPS: %.3f
+commands.carpet.tick.rate.set=[Tick] Target TPS set to %.3f
+commands.carpet.tick.clientrate.usage=Usage: /tick clientrate <multiplier|status|sync [on|off|status]>
+commands.carpet.tick.clientrate.status=[Tick] clientTimerSpeed=%.3f, autoSync=%s
+commands.carpet.tick.clientrate.set=[Tick] Client timer speed set to %.3f (manual mode).
+commands.carpet.tick.clientrate.sync.enabled=[Tick] Client auto sync enabled (speed=%.3f).
+commands.carpet.tick.clientrate.sync.disabled=[Tick] Client auto sync disabled.
+commands.carpet.tick.warp.remaining=[Tick] Warp remaining ticks: %d
+commands.carpet.tick.warp.stopped=[Tick] Warp stopped.
+commands.carpet.tick.warp.not_active=[Tick] Warp was not active.
+commands.carpet.tick.warp.started=[Tick] Warp started for %d ticks.
+commands.carpet.tick.warp.started_callback=[Tick] Warp started for %d ticks, callback="%s".
+commands.carpet.tick.warp.finished=[Tick] Warp finished.
+commands.carpet.tick.warp.callback_failed=[Tick] Warp callback failed: %s
+commands.carpet.tick.status=[Tick] frozen=%s, pendingStep=%d, targetTps=%.3f, warpRemaining=%d
+
+commands.carpet.tickhealth.started=[TickHealth] Started for %d ticks.
+commands.carpet.tickhealth.already_running=[TickHealth] Already running (remaining=%d ticks).
+commands.carpet.tickhealth.report.header=[TickHealth] Average over %d ticks:
+commands.carpet.tickhealth.report.line=  %s: %.3f ms/tick
+
+commands.carpet.tickhealth.section.server_tick_total=server_tick_total
+commands.carpet.tickhealth.section.update_time_entities=update_time_entities
+commands.carpet.tickhealth.section.world_tick=world_tick
+commands.carpet.tickhealth.section.world_entities=world_entities
+commands.carpet.tickhealth.section.entity_tracker=entity_tracker
+commands.carpet.tickhealth.section.network=network
+commands.carpet.tickhealth.section.players=players
+commands.carpet.tickhealth.section.save=save
+commands.carpet.tickhealth.section.other=other
+
+commands.carpet.player.usage=Usage: /player <spawn|kill|remove|list> ...
+commands.carpet.player.spawn.usage=Usage: /player spawn <name>
+commands.carpet.player.kill.usage=Usage: /player kill <name|all>
+commands.carpet.player.error.server_unavailable=[Player] Server unavailable.
+commands.carpet.player.spawn.invalid_name=[Player] Invalid fake player name: %s
+commands.carpet.player.spawn.name_in_use=[Player] Name is already in use: %s
+commands.carpet.player.spawn.ok=[Player] Fake player spawned: %s
+commands.carpet.player.kill.ok=[Player] Fake player removed: %s
+commands.carpet.player.kill.not_fake=[Player] Not an online fake player: %s
+commands.carpet.player.kill.not_found=[Player] Player not found: %s
+commands.carpet.player.kill.none=[Player] No online fake players.
+commands.carpet.player.kill.all_ok=[Player] Removed %d fake players.
+commands.carpet.player.list.empty=[Player] No online fake players.
+commands.carpet.player.list.header=[Player] Online fake players (%d):
+commands.carpet.player.list.entry=  - %s
