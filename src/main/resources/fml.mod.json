@@ -3,7 +3,9 @@
   "id": "carpet",
   "version": "${version}",
   "depends": {
-    "fishmodloader": ">=3.0.0"
+    "fishmodloader": ">=3.0.0",
+    "many-lib": ">=2.3.0",
+    "rusted_iron_core": ">=1.5.0"
   },
   "environment": "*",
   "name": "Carpet",
@@ -17,6 +19,9 @@
   "entrypoints": {
     "main": [
       "com.inf1nlty.carpet.CarpetMod"
+    ],
+    "modmenu": [
+      "com.inf1nlty.carpet.compat.ModMenuImpl"
     ]
   },
   "mixins": [

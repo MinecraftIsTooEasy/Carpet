@@ -1,5 +1,10 @@
 # 地毯
 
+
+# 地毯-v1.0.1
+
+- 添加了Tick倍率的显示，默认关闭，可以通过manylib菜单开启
+
 ---
 
 # 地毯-v1.0.0
@@ -11,6 +16,7 @@
 * /tick step [ticks]: 在游戏冻结时推进世界给定数量的游戏刻。
 * /tick rate [tps]: 改变TPS(每秒游戏刻数）。
 * /tick clientrate [倍数]: 改变客户端速度。
+* /tick clientrate sync (on/off): 开关客户端速度同步，默认关闭。
 * /tick warp [ticks] [cmd]:让游戏在设定的时间内尽可能快运行。
 
 * /player spawn [playername]: 召唤一个假人。

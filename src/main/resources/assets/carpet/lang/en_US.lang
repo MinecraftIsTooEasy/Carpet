@@ -41,7 +41,7 @@ commands.carpet.tickhealth.section.players=players
 commands.carpet.tickhealth.section.save=save
 commands.carpet.tickhealth.section.other=other
 
-commands.carpet.player.usage=Usage: /player <spawn|kill|remove|list> ...
+commands.carpet.player.usage=Usage: /player <spawn|kill|remove|list|invincible> ...
 commands.carpet.player.spawn.usage=Usage: /player spawn <name>
 commands.carpet.player.kill.usage=Usage: /player kill <name|all>
 commands.carpet.player.error.server_unavailable=[Player] Server unavailable.
@@ -56,3 +56,27 @@ commands.carpet.player.kill.all_ok=[Player] Removed %d fake players.
 commands.carpet.player.list.empty=[Player] No online fake players.
 commands.carpet.player.list.header=[Player] Online fake players (%d):
 commands.carpet.player.list.entry=  - %s
+commands.carpet.player.list.entry.invincible=  - %s [invincible]
+
+commands.carpet.player.invincible.usage=Usage: /player invincible <name|all> [on|off]
+commands.carpet.player.invincible.on=[Player] %s is now invincible.
+commands.carpet.player.invincible.off=[Player] %s is no longer invincible.
+commands.carpet.player.invincible.bulk=[Player] Invincibility updated for %d fake players.
+
+config.tab.hud=HUD
+config.tab.tick=Tick
+config.tab.hotkey=Hotkeys
+config.name.carpet.showTickHud=Show Tick HUD
+config.comment.carpet.showTickHud=Display current client tick speed and client-server sync state above the armor bar. Only shown when the value differs from its default.
+config.name.carpet.tpsAdjustStep=TPS adjust step
+config.comment.carpet.tpsAdjustStep=How much the target TPS changes per press of the TPS +/- hotkeys. Range 0.1 - 10000, default 10.
+config.name.carpet.tpsIncreaseKey=TPS +step
+config.comment.carpet.tpsIncreaseKey=When pressed, sends /tick rate to raise the target TPS by one step.
+config.name.carpet.tpsDecreaseKey=TPS -step
+config.comment.carpet.tpsDecreaseKey=When pressed, sends /tick rate to lower the target TPS by one step.
+
+carpet.hud.servertps=Server TPS: %.2f
+carpet.hud.clientspeed=Client timer: %.2fx
+carpet.hud.sync=Client auto-sync: %s
+carpet.hud.sync.on=ON
+carpet.hud.sync.off=OFF

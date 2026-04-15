@@ -1,5 +1,7 @@
 package com.inf1nlty.carpet.util;
 
+import com.inf1nlty.carpet.network.S2C.S2CTickStatePacket;
+import moddedmite.rustedironcore.network.Network;
 import net.minecraft.ChatMessageComponent;
 import net.minecraft.ICommandSender;
 import net.minecraft.server.MinecraftServer;
@@ -20,7 +22,7 @@ public final class TickController {
 
     private static final double DEFAULT_TPS = 20.0D;
     private static final double MIN_TPS = 0.1D;
-    private static final double MAX_TPS = 1000.0D;
+    private static final double MAX_TPS = 10000.0D;
     private static final double WARP_TIME_SCALE = 1000.0D;
     private static final float MIN_CLIENT_TIMER_SPEED = 0.1F;
     private static final float MAX_CLIENT_TIMER_SPEED = 20.0F;
@@ -119,13 +121,13 @@ public final class TickController {
         return clampClientTimerSpeed((float) getCurrentTimeScaleUnlocked());
     }
 
-    public static synchronized void pushClientTimerSpeed(MinecraftServer server) {
-        TickRateSyncNetwork.broadcastClientTimerSpeed(server, clientTimerSpeed);
+    public static synchronized void pushClientTimerSpeed() {
+        Network.sendToAllPlayers(new S2CTickStatePacket((float) targetTps, clientTimerSpeed, clientRateAutoSync));
     }
 
-    public static synchronized void syncClientRateToServer(MinecraftServer server) {
+    public static synchronized void syncClientRateToServer() {
         clientTimerSpeed = getSuggestedClientTimerSpeed();
-        TickRateSyncNetwork.broadcastClientTimerSpeed(server, clientTimerSpeed);
+        Network.sendToAllPlayers(new S2CTickStatePacket((float) targetTps, clientTimerSpeed, clientRateAutoSync));
     }
 
     public static synchronized boolean isWarpActive() {
@@ -239,7 +241,7 @@ public final class TickController {
             }
 
             if (clientRateAutoSync) {
-                syncClientRateToServer(server);
+                syncClientRateToServer();
             }
         }
     }

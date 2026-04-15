@@ -1,5 +1,9 @@
 package com.inf1nlty.carpet;
 
+import com.inf1nlty.carpet.config.CarpetConfig;
+import com.inf1nlty.carpet.input.CarpetHotkeys;
+import com.inf1nlty.carpet.network.CarpetPacketHandler;
+import fi.dy.masa.malilib.config.ConfigManager;
 import net.fabricmc.api.ModInitializer;
 import net.xiaoyu233.fml.ModResourceManager;
 import net.xiaoyu233.fml.reload.event.MITEEvents;
@@ -10,6 +14,13 @@ public class CarpetMod implements ModInitializer {
 
     public void onInitialize() {
         ModResourceManager.addResourcePackDomain(NAMESPACE);
+
+        CarpetConfig.getInstance().load();
+        ConfigManager.getInstance().registerConfig(CarpetConfig.getInstance());
+        CarpetHotkeys.register();
+
+        CarpetPacketHandler.registerAllPackets();
+
         MITEEvents.MITE_EVENT_BUS.register(new FMLEvents());
     }
 }

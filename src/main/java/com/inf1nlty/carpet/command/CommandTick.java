@@ -110,7 +110,9 @@ public class CommandTick implements ICommand {
         sendKey(sender, "commands.carpet.tick.rate.set", applied);
 
         if (TickController.isClientRateAutoSync()) {
-            TickController.syncClientRateToServer(MinecraftServer.getServer());
+            TickController.syncClientRateToServer();
+        } else {
+            TickController.pushClientTimerSpeed();
         }
     }
 
@@ -126,10 +128,11 @@ public class CommandTick implements ICommand {
                 boolean enable = !TickController.isClientRateAutoSync();
                 TickController.setClientRateAutoSync(enable);
                 if (enable) {
-                    TickController.syncClientRateToServer(MinecraftServer.getServer());
+                    TickController.syncClientRateToServer();
                     sendKey(sender, "commands.carpet.tick.clientrate.sync.enabled",
                             TickController.getClientTimerSpeed());
                 } else {
+                    TickController.pushClientTimerSpeed();
                     sendKey(sender, "commands.carpet.tick.clientrate.sync.disabled");
                 }
                 return;
@@ -139,12 +142,13 @@ public class CommandTick implements ICommand {
             switch (syncMode) {
                 case "on" -> {
                     TickController.setClientRateAutoSync(true);
-                    TickController.syncClientRateToServer(MinecraftServer.getServer());
+                    TickController.syncClientRateToServer();
                     sendKey(sender, "commands.carpet.tick.clientrate.sync.enabled",
                             TickController.getClientTimerSpeed());
                 }
                 case "off" -> {
                     TickController.setClientRateAutoSync(false);
+                    TickController.pushClientTimerSpeed();
                     sendKey(sender, "commands.carpet.tick.clientrate.sync.disabled");
                 }
                 case "status" -> sendClientRateStatus(sender);
@@ -161,7 +165,7 @@ public class CommandTick implements ICommand {
 
         TickController.setClientRateAutoSync(false);
         float applied = TickController.setClientTimerSpeed(parsed.floatValue());
-        TickController.pushClientTimerSpeed(MinecraftServer.getServer());
+        TickController.pushClientTimerSpeed();
         sendKey(sender, "commands.carpet.tick.clientrate.set", applied);
     }
 
@@ -192,7 +196,7 @@ public class CommandTick implements ICommand {
                     : "commands.carpet.tick.warp.not_active");
 
             if (wasActive && TickController.isClientRateAutoSync()) {
-                TickController.syncClientRateToServer(MinecraftServer.getServer());
+                TickController.syncClientRateToServer();
             }
             return;
         }
@@ -206,7 +210,7 @@ public class CommandTick implements ICommand {
         }
 
         if (TickController.isClientRateAutoSync()) {
-            TickController.syncClientRateToServer(MinecraftServer.getServer());
+            TickController.syncClientRateToServer();
         }
     }
 

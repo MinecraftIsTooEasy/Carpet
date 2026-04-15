@@ -41,7 +41,7 @@ commands.carpet.tickhealth.section.players=玩家信息同步
 commands.carpet.tickhealth.section.save=自动保存
 commands.carpet.tickhealth.section.other=其他
 
-commands.carpet.player.usage=用法: /player <spawn|kill|remove|list> ...
+commands.carpet.player.usage=用法: /player <spawn|kill|remove|list|invincible> ...
 commands.carpet.player.spawn.usage=用法: /player spawn <name>
 commands.carpet.player.kill.usage=用法: /player kill <name|all>
 commands.carpet.player.error.server_unavailable=[Player] 服务器不可用。
@@ -56,3 +56,27 @@ commands.carpet.player.kill.all_ok=[Player] 已移除 %d 个假人。
 commands.carpet.player.list.empty=[Player] 当前没有在线假人。
 commands.carpet.player.list.header=[Player] 在线假人 (%d):
 commands.carpet.player.list.entry=  - %s
+commands.carpet.player.list.entry.invincible=  - %s [无敌]
+
+commands.carpet.player.invincible.usage=用法：/player invincible <名称|all> [on|off]
+commands.carpet.player.invincible.on=[Player] %s 已开启无敌。
+commands.carpet.player.invincible.off=[Player] %s 已关闭无敌。
+commands.carpet.player.invincible.bulk=[Player] 已更新 %d 个假人的无敌状态。
+
+config.tab.hud=界面显示
+config.tab.tick=Tick
+config.tab.hotkey=快捷键
+config.name.carpet.showTickHud=显示 Tick 状态
+config.comment.carpet.showTickHud=在快捷栏盔甲条上方显示当前客户端 tick 速度及与服务器同步状态。仅当数值与默认不同时才会显示。
+config.name.carpet.tpsAdjustStep=TPS 调整步长
+config.comment.carpet.tpsAdjustStep=按下 TPS 加/减快捷键时每次变化的 TPS 数量。范围 0.1 ~ 10000，默认 10。
+config.name.carpet.tpsIncreaseKey=TPS +步长
+config.comment.carpet.tpsIncreaseKey=按下时向服务器发送 /tick rate 命令，将目标 TPS 提升一个步长。
+config.name.carpet.tpsDecreaseKey=TPS -步长
+config.comment.carpet.tpsDecreaseKey=按下时向服务器发送 /tick rate 命令，将目标 TPS 降低一个步长。
+
+carpet.hud.servertps=服务器 TPS：%.2f
+carpet.hud.clientspeed=客户端计时：%.2fx
+carpet.hud.sync=客户端自动同步：%s
+carpet.hud.sync.on=开启
+carpet.hud.sync.off=关闭

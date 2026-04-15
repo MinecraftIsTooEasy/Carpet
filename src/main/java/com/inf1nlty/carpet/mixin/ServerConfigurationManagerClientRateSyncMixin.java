@@ -1,7 +1,8 @@
 package com.inf1nlty.carpet.mixin;
 
+import com.inf1nlty.carpet.network.S2C.S2CTickStatePacket;
 import com.inf1nlty.carpet.util.TickController;
-import com.inf1nlty.carpet.util.TickRateSyncNetwork;
+import moddedmite.rustedironcore.network.Network;
 import net.minecraft.INetworkManager;
 import net.minecraft.ServerConfigurationManager;
 import net.minecraft.ServerPlayer;
@@ -15,6 +16,10 @@ public class ServerConfigurationManagerClientRateSyncMixin {
 
     @Inject(method = "initializeConnectionToPlayer", at = @At("RETURN"))
     private void carpet$syncClientRateOnJoin(INetworkManager networkManager, ServerPlayer player, CallbackInfo ci) {
-        TickRateSyncNetwork.sendClientTimerSpeed(player, TickController.getClientTimerSpeed());
+        Network.sendToClient(player, new S2CTickStatePacket(
+                (float) TickController.getTargetTps(),
+                TickController.getClientTimerSpeed(),
+                TickController.isClientRateAutoSync()
+        ));
     }
 }

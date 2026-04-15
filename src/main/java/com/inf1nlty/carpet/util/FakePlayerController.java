@@ -27,6 +27,7 @@ import java.util.Set;
 public final class FakePlayerController {
 
     private static final Set<String> FAKE_PLAYER_NAMES = new LinkedHashSet<>();
+    private static final Set<String> INVINCIBLE_FAKE_NAMES = new LinkedHashSet<>();
 
     private FakePlayerController() {
     }
@@ -56,10 +57,13 @@ public final class FakePlayerController {
                 : new ItemInWorldManager(targetWorld);
 
         ServerPlayer fake = new ServerPlayer(server, targetWorld, normalized, worldManager);
-        new NetServerHandler(server, new DummyNetworkManager(), fake);
+        NetServerHandler netHandler = new NetServerHandler(server, new DummyNetworkManager(), fake);
 
         placeAtSenderOrSpawn(fake, targetWorld, sender);
+        worldManager.initializeGameType(targetWorld.getWorldInfo().getGameType());
+
         config.playerLoggedIn(fake);
+        server.getNetworkThread().addPlayer(netHandler);
 
         FAKE_PLAYER_NAMES.add(normalized.toLowerCase(Locale.ROOT));
         sendKey(sender, "commands.carpet.player.spawn.ok", normalized);
@@ -153,8 +157,35 @@ public final class FakePlayerController {
         }
 
         config.playerLoggedOut(fake);
-        FAKE_PLAYER_NAMES.remove(fake.getCommandSenderName().toLowerCase(Locale.ROOT));
+        String lower = fake.getCommandSenderName().toLowerCase(Locale.ROOT);
+        FAKE_PLAYER_NAMES.remove(lower);
+        INVINCIBLE_FAKE_NAMES.remove(lower);
         return true;
+    }
+
+    public static synchronized boolean isInvincible(String name) {
+        if (name == null) return false;
+        return INVINCIBLE_FAKE_NAMES.contains(name.toLowerCase(Locale.ROOT));
+    }
+
+    public static synchronized boolean setInvincible(String name, boolean value) {
+        if (!isKnownFakeName(name)) return false;
+        String lower = name.toLowerCase(Locale.ROOT);
+        if (value) INVINCIBLE_FAKE_NAMES.add(lower);
+        else INVINCIBLE_FAKE_NAMES.remove(lower);
+        return true;
+    }
+
+    public static synchronized List<String> getInvincibleFakeNames() {
+        if (INVINCIBLE_FAKE_NAMES.isEmpty()) return Collections.emptyList();
+        List<String> online = getOnlineFakeNames();
+        List<String> result = new ArrayList<>();
+        for (String name : online) {
+            if (INVINCIBLE_FAKE_NAMES.contains(name.toLowerCase(Locale.ROOT))) {
+                result.add(name);
+            }
+        }
+        return result;
     }
 
     private static boolean isFakeNameOnline(String name) {

@@ -2,6 +2,12 @@
 
 ---
 
+# Carpet - v1.0.1
+
+- Added display for Tick Rate multiplier. Disabled by default; it can be enabled via the manylib menu.
+
+---
+
 # Carpet - v1.0.0
 
 - Added some useful commands

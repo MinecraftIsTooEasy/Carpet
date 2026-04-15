@@ -55,8 +55,55 @@ public class CommandPlayer implements ICommand {
                 FakePlayerController.removeFake(args[1], sender);
             }
             case "list" -> handleList(sender);
+            case "invincible" -> handleInvincible(sender, args);
             default -> sendKey(sender, getCommandUsage(sender));
         }
+    }
+
+    private void handleInvincible(ICommandSender sender, String[] args) {
+        if (args.length < 2) {
+            sendKey(sender, "commands.carpet.player.invincible.usage");
+            return;
+        }
+
+        String target = args[1];
+        Boolean explicit = args.length >= 3 ? parseOnOff(args[2]) : null;
+
+        if ("*".equals(target) || "all".equalsIgnoreCase(target)) {
+            List<String> online = FakePlayerController.getOnlineFakeNames();
+            if (online.isEmpty()) {
+                sendKey(sender, "commands.carpet.player.list.empty");
+                return;
+            }
+            int changed = 0;
+            for (String name : online) {
+                boolean newValue = explicit != null ? explicit : !FakePlayerController.isInvincible(name);
+                if (FakePlayerController.setInvincible(name, newValue)) changed++;
+            }
+            sendKey(sender, "commands.carpet.player.invincible.bulk", changed);
+            return;
+        }
+
+        if (!FakePlayerController.isKnownFakeName(target)) {
+            sendKey(sender, "commands.carpet.player.kill.not_fake", target);
+            return;
+        }
+
+        boolean newValue = explicit != null ? explicit : !FakePlayerController.isInvincible(target);
+        FakePlayerController.setInvincible(target, newValue);
+        sendKey(sender, newValue
+                ? "commands.carpet.player.invincible.on"
+                : "commands.carpet.player.invincible.off", target);
+    }
+
+    private static Boolean parseOnOff(String value) {
+        if (value == null) return null;
+        String lower = value.toLowerCase(Locale.ROOT);
+        return switch (lower) {
+            case "on", "true", "1" -> Boolean.TRUE;
+            case "off", "false", "0" -> Boolean.FALSE;
+            default -> null;
+        };
     }
 
     private void handleList(ICommandSender sender) {
@@ -68,7 +115,10 @@ public class CommandPlayer implements ICommand {
 
         sendKey(sender, "commands.carpet.player.list.header", names.size());
         for (String name : names) {
-            sendKey(sender, "commands.carpet.player.list.entry", name);
+            String key = FakePlayerController.isInvincible(name)
+                    ? "commands.carpet.player.list.entry.invincible"
+                    : "commands.carpet.player.list.entry";
+            sendKey(sender, key, name);
         }
     }
 
@@ -90,13 +140,19 @@ public class CommandPlayer implements ICommand {
     @Override
     public List addTabCompletionOptions(ICommandSender sender, String[] args) {
         if (args.length == 1) {
-            return complete(args[0], "spawn", "kill", "remove", "list");
+            return complete(args[0], "spawn", "kill", "remove", "list", "invincible");
         }
 
-        if (args.length == 2 && ("kill".equalsIgnoreCase(args[0]) || "remove".equalsIgnoreCase(args[0]))) {
+        String sub = args[0].toLowerCase(Locale.ROOT);
+
+        if (args.length == 2 && ("kill".equals(sub) || "remove".equals(sub) || "invincible".equals(sub))) {
             List<String> onlineFakes = new ArrayList<>(FakePlayerController.getOnlineFakeNames());
             onlineFakes.add("all");
             return complete(args[1], onlineFakes.toArray(new String[0]));
+        }
+
+        if (args.length == 3 && "invincible".equals(sub)) {
+            return complete(args[2], "on", "off");
         }
 
         return Collections.emptyList();
