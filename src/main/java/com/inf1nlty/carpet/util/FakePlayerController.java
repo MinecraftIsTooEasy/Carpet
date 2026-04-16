@@ -188,6 +188,29 @@ public final class FakePlayerController {
         return result;
     }
 
+    public static void tickFakePlayers() {
+        MinecraftServer server = MinecraftServer.getServer();
+        if (server == null) return;
+
+        List<String> names;
+        synchronized (FakePlayerController.class) {
+            if (FAKE_PLAYER_NAMES.isEmpty()) return;
+            names = new ArrayList<>(FAKE_PLAYER_NAMES);
+        }
+
+        ServerConfigurationManager config = server.getConfigurationManager();
+        for (String lower : names) {
+            ServerPlayer fake = config.getPlayerForUsername(lower);
+            if (fake == null || fake.isDead) continue;
+            try {
+                fake.onUpdateEntity();
+                config.serverUpdateMountedMovingPlayer(fake);
+            } catch (Throwable t) {
+                System.err.println("[Carpet] Failed to tick fake player " + lower + ": " + t);
+            }
+        }
+    }
+
     private static boolean isFakeNameOnline(String name) {
         if (!isKnownFakeName(name)) {
             return false;

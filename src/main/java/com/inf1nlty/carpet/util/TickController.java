@@ -66,6 +66,10 @@ public final class TickController {
         return frozen;
     }
 
+    public static synchronized boolean shouldTickEntitiesThisServerTick() {
+        return allowWorldTickThisServerTick;
+    }
+
     public static synchronized void setFrozen(boolean value) {
         frozen = value;
         if (!frozen) {
