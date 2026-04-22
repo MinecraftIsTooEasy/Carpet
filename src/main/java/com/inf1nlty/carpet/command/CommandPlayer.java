@@ -2,6 +2,7 @@ package com.inf1nlty.carpet.command;
 
 import com.inf1nlty.carpet.util.FakePlayerController;
 import net.minecraft.ChatMessageComponent;
+import net.minecraft.ChunkCoordinates;
 import net.minecraft.ICommand;
 import net.minecraft.ICommandSender;
 import net.minecraft.server.MinecraftServer;
@@ -40,13 +41,7 @@ public class CommandPlayer implements ICommand {
 
         String sub = args[0].toLowerCase(Locale.ROOT);
         switch (sub) {
-            case "spawn" -> {
-                if (args.length < 2) {
-                    sendKey(sender, "commands.carpet.player.spawn.usage");
-                    return;
-                }
-                FakePlayerController.spawnFake(args[1], sender);
-            }
+            case "spawn" -> handleSpawn(sender, args);
             case "kill", "remove" -> {
                 if (args.length < 2) {
                     sendKey(sender, "commands.carpet.player.kill.usage");
@@ -56,7 +51,78 @@ public class CommandPlayer implements ICommand {
             }
             case "list" -> handleList(sender);
             case "invincible" -> handleInvincible(sender, args);
+            case "pos", "position" -> handlePosition(sender, args);
             default -> sendKey(sender, getCommandUsage(sender));
+        }
+    }
+
+    private void handleSpawn(ICommandSender sender, String[] args) {
+        if (args.length != 2 && args.length != 5) {
+            sendKey(sender, "commands.carpet.player.spawn.usage");
+            return;
+        }
+
+        if (args.length == 2) {
+            FakePlayerController.spawnFake(args[1], sender);
+            return;
+        }
+
+        SpawnCoordinates coordinates = parseSpawnCoordinates(sender, args[2], args[3], args[4]);
+        if (coordinates == null) {
+            sendKey(sender, "commands.carpet.player.spawn.invalid_coordinate", args[2], args[3], args[4]);
+            sendKey(sender, "commands.carpet.player.spawn.usage");
+            return;
+        }
+
+        FakePlayerController.spawnFake(args[1], sender, coordinates.x, coordinates.y, coordinates.z);
+    }
+
+    private void handlePosition(ICommandSender sender, String[] args) {
+        if (args.length != 2) {
+            sendKey(sender, "commands.carpet.player.pos.usage");
+            return;
+        }
+
+        FakePlayerController.reportFakePosition(args[1], sender);
+    }
+
+    private static SpawnCoordinates parseSpawnCoordinates(ICommandSender sender, String x, String y, String z) {
+        ChunkCoordinates origin = sender.getPlayerCoordinates();
+        Double baseX = origin == null ? null : (double) origin.posX;
+        Double baseY = origin == null ? null : (double) origin.posY;
+        Double baseZ = origin == null ? null : (double) origin.posZ;
+
+        Double parsedX = parseCoordinate(x, baseX);
+        Double parsedY = parseCoordinate(y, baseY);
+        Double parsedZ = parseCoordinate(z, baseZ);
+        if (parsedX == null || parsedY == null || parsedZ == null) {
+            return null;
+        }
+
+        return new SpawnCoordinates(parsedX, parsedY, parsedZ);
+    }
+
+    private static Double parseCoordinate(String token, Double base) {
+        if (token == null || token.isEmpty()) {
+            return null;
+        }
+
+        try {
+            if (token.startsWith("~")) {
+                if (base == null) {
+                    return null;
+                }
+
+                if (token.length() == 1) {
+                    return base;
+                }
+
+                return base + Double.parseDouble(token.substring(1));
+            }
+
+            return Double.parseDouble(token);
+        } catch (NumberFormatException ignored) {
+            return null;
         }
     }
 
@@ -140,12 +206,13 @@ public class CommandPlayer implements ICommand {
     @Override
     public List addTabCompletionOptions(ICommandSender sender, String[] args) {
         if (args.length == 1) {
-            return complete(args[0], "spawn", "kill", "remove", "list", "invincible");
+            return complete(args[0], "spawn", "kill", "remove", "list", "invincible", "pos");
         }
 
         String sub = args[0].toLowerCase(Locale.ROOT);
 
-        if (args.length == 2 && ("kill".equals(sub) || "remove".equals(sub) || "invincible".equals(sub))) {
+        if (args.length == 2 && ("kill".equals(sub) || "remove".equals(sub) || "invincible".equals(sub)
+                || "pos".equals(sub) || "position".equals(sub))) {
             List<String> onlineFakes = new ArrayList<>(FakePlayerController.getOnlineFakeNames());
             onlineFakes.add("all");
             return complete(args[1], onlineFakes.toArray(new String[0]));
@@ -155,7 +222,23 @@ public class CommandPlayer implements ICommand {
             return complete(args[2], "on", "off");
         }
 
+        if ((args.length == 3 || args.length == 4 || args.length == 5) && "spawn".equals(sub)) {
+            return complete(args[args.length - 1], "~");
+        }
+
         return Collections.emptyList();
+    }
+
+    private static final class SpawnCoordinates {
+        private final double x;
+        private final double y;
+        private final double z;
+
+        private SpawnCoordinates(double x, double y, double z) {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+        }
     }
 
     private static List complete(String token, String... options) {

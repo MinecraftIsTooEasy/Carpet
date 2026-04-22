@@ -1,5 +1,6 @@
 package com.inf1nlty.carpet.util;
 
+import com.inf1nlty.carpet.config.CarpetConfig;
 import net.minecraft.ChatMessageComponent;
 import net.minecraft.ChunkCoordinates;
 import net.minecraft.DemoWorldManager;
@@ -19,20 +20,28 @@ import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 public final class FakePlayerController {
 
     private static final Set<String> FAKE_PLAYER_NAMES = new LinkedHashSet<>();
     private static final Set<String> INVINCIBLE_FAKE_NAMES = new LinkedHashSet<>();
+    private static final Map<String, Integer> FAKE_RESPAWN_COUNTDOWNS = new HashMap<>();
+    private static final Map<String, FakeSpawnPoint> FAKE_SPAWN_POINTS = new HashMap<>();
 
     private FakePlayerController() {
     }
 
     public static synchronized boolean spawnFake(String name, ICommandSender sender) {
+        return spawnFake(name, sender, null, null, null);
+    }
+
+    public static synchronized boolean spawnFake(String name, ICommandSender sender, Double x, Double y, Double z) {
         String normalized = normalizeName(name);
         if (normalized == null) {
             sendKey(sender, "commands.carpet.player.spawn.invalid_name", name);
@@ -59,13 +68,20 @@ public final class FakePlayerController {
         ServerPlayer fake = new ServerPlayer(server, targetWorld, normalized, worldManager);
         NetServerHandler netHandler = new NetServerHandler(server, new DummyNetworkManager(), fake);
 
-        placeAtSenderOrSpawn(fake, targetWorld, sender);
+        if (x != null && y != null && z != null) {
+            fake.setLocationAndAngles(x, y, z, 0.0F, 0.0F);
+        } else {
+            placeAtSenderOrSpawn(fake, targetWorld, sender);
+        }
         worldManager.initializeGameType(targetWorld.getWorldInfo().getGameType());
 
         config.playerLoggedIn(fake);
         server.getNetworkThread().addPlayer(netHandler);
 
-        FAKE_PLAYER_NAMES.add(normalized.toLowerCase(Locale.ROOT));
+        String lowerName = normalized.toLowerCase(Locale.ROOT);
+        FAKE_PLAYER_NAMES.add(lowerName);
+        FAKE_SPAWN_POINTS.put(lowerName,
+            new FakeSpawnPoint(fake.dimension, fake.posX, fake.posY, fake.posZ, fake.rotationYaw, fake.rotationPitch));
         sendKey(sender, "commands.carpet.player.spawn.ok", normalized);
         return true;
     }
@@ -132,6 +148,42 @@ public final class FakePlayerController {
         return result;
     }
 
+    public static synchronized int reportFakePosition(String name, ICommandSender sender) {
+        if ("*".equals(name) || "all".equalsIgnoreCase(name)) {
+            List<String> names = getOnlineFakeNames();
+            if (names.isEmpty()) {
+                sendKey(sender, "commands.carpet.player.pos.none");
+                return 0;
+            }
+
+            int reported = 0;
+            for (String fakeName : names) {
+                ServerPlayer fake = getOnlinePlayer(fakeName);
+                if (fake == null) {
+                    continue;
+                }
+                sendPositionMessage(sender, fake);
+                reported++;
+            }
+            return reported;
+        }
+
+        String normalized = normalizeName(name);
+        if (normalized == null) {
+            sendKey(sender, "commands.carpet.player.spawn.invalid_name", name);
+            return 0;
+        }
+
+        ServerPlayer fake = getOnlinePlayer(normalized);
+        if (fake == null || !isKnownFakeName(fake.getCommandSenderName())) {
+            sendKey(sender, "commands.carpet.player.kill.not_fake", normalized);
+            return 0;
+        }
+
+        sendPositionMessage(sender, fake);
+        return 1;
+    }
+
     public static synchronized boolean isKnownFakeName(String name) {
         if (name == null) {
             return false;
@@ -160,6 +212,8 @@ public final class FakePlayerController {
         String lower = fake.getCommandSenderName().toLowerCase(Locale.ROOT);
         FAKE_PLAYER_NAMES.remove(lower);
         INVINCIBLE_FAKE_NAMES.remove(lower);
+        FAKE_RESPAWN_COUNTDOWNS.remove(lower);
+        FAKE_SPAWN_POINTS.remove(lower);
         return true;
     }
 
@@ -201,7 +255,17 @@ public final class FakePlayerController {
         ServerConfigurationManager config = server.getConfigurationManager();
         for (String lower : names) {
             ServerPlayer fake = config.getPlayerForUsername(lower);
-            if (fake == null || fake.isDead) continue;
+            if (fake == null) continue;
+
+            if (fake.isDead) {
+                tickFakeRespawnCountdown(config, lower, fake);
+                continue;
+            }
+
+            synchronized (FakePlayerController.class) {
+                FAKE_RESPAWN_COUNTDOWNS.remove(lower);
+            }
+
             try {
                 fake.onUpdateEntity();
                 config.serverUpdateMountedMovingPlayer(fake);
@@ -209,6 +273,82 @@ public final class FakePlayerController {
                 System.err.println("[Carpet] Failed to tick fake player " + lower + ": " + t);
             }
         }
+    }
+
+    private static void tickFakeRespawnCountdown(ServerConfigurationManager config, String lowerName, ServerPlayer deadFake) {
+        int countdown;
+        synchronized (FakePlayerController.class) {
+            Integer current = FAKE_RESPAWN_COUNTDOWNS.get(lowerName);
+            countdown = current != null ? current : getAutoRespawnSeconds();
+
+            if (deadFake.worldObj.getTotalWorldTime() % 20L == 0L && countdown > 0) {
+                countdown--;
+            }
+
+            if (countdown <= 0) {
+                FAKE_RESPAWN_COUNTDOWNS.remove(lowerName);
+            } else {
+                FAKE_RESPAWN_COUNTDOWNS.put(lowerName, countdown);
+            }
+        }
+
+        if (countdown <= 0) {
+            respawnFake(config, deadFake);
+        }
+    }
+
+    private static int getAutoRespawnSeconds() {
+        double configured = CarpetConfig.fakeAutoRespawnSeconds.getDoubleValue();
+        if (Double.isNaN(configured) || Double.isInfinite(configured)) {
+            return 5;
+        }
+        int rounded = (int) Math.round(configured);
+        return Math.max(1, Math.min(3600, rounded));
+    }
+
+    private static void respawnFake(ServerConfigurationManager config, ServerPlayer deadFake) {
+        try {
+            String lowerName = deadFake.getCommandSenderName().toLowerCase(Locale.ROOT);
+            FakeSpawnPoint spawnPoint;
+            synchronized (FakePlayerController.class) {
+                spawnPoint = FAKE_SPAWN_POINTS.get(lowerName);
+            }
+
+            int targetDimension = spawnPoint != null ? spawnPoint.dimension : deadFake.dimension;
+            ServerPlayer respawned = config.respawnPlayer(deadFake, targetDimension, false);
+
+            if (respawned != null && spawnPoint != null) {
+                respawned.setLocationAndAngles(spawnPoint.x, spawnPoint.y, spawnPoint.z, spawnPoint.yaw, spawnPoint.pitch);
+                respawned.setPositionAndUpdate(spawnPoint.x, spawnPoint.y, spawnPoint.z);
+            }
+        } catch (Throwable t) {
+            System.err.println("[Carpet] Failed to respawn fake player " + deadFake.getCommandSenderName() + ": " + t);
+        }
+    }
+
+    private static ServerPlayer getOnlinePlayer(String name) {
+        MinecraftServer server = MinecraftServer.getServer();
+        if (server == null) {
+            return null;
+        }
+        return server.getConfigurationManager().getPlayerForUsername(name);
+    }
+
+    private static void sendPositionMessage(ICommandSender sender, ServerPlayer fake) {
+        sendKey(sender, "commands.carpet.player.pos.entry",
+                fake.getCommandSenderName(), fake.dimension,
+                formatCoordinate(fake.posX), formatCoordinate(fake.posY), formatCoordinate(fake.posZ));
+    }
+
+    private static String formatCoordinate(double value) {
+        String formatted = String.format(Locale.ROOT, "%.2f", value);
+        if (formatted.endsWith("00")) {
+            return formatted.substring(0, formatted.length() - 1);
+        }
+        if (formatted.endsWith("0")) {
+            return formatted.substring(0, formatted.length() - 1);
+        }
+        return formatted;
     }
 
     private static boolean isFakeNameOnline(String name) {
@@ -227,11 +367,15 @@ public final class FakePlayerController {
         MinecraftServer server = MinecraftServer.getServer();
         if (server == null) {
             FAKE_PLAYER_NAMES.clear();
+            FAKE_RESPAWN_COUNTDOWNS.clear();
+            FAKE_SPAWN_POINTS.clear();
             return;
         }
 
         ServerConfigurationManager config = server.getConfigurationManager();
         FAKE_PLAYER_NAMES.removeIf(name -> config.getPlayerForUsername(name) == null);
+        FAKE_RESPAWN_COUNTDOWNS.keySet().removeIf(name -> !FAKE_PLAYER_NAMES.contains(name));
+        FAKE_SPAWN_POINTS.keySet().removeIf(name -> !FAKE_PLAYER_NAMES.contains(name));
     }
 
     private static String normalizeName(String input) {
@@ -266,6 +410,24 @@ public final class FakePlayerController {
 
     private static void sendKey(ICommandSender sender, String key, Object... args) {
         sender.sendChatToPlayer(ChatMessageComponent.createFromTranslationWithSubstitutions(key, args));
+    }
+
+    private static final class FakeSpawnPoint {
+        private final int dimension;
+        private final double x;
+        private final double y;
+        private final double z;
+        private final float yaw;
+        private final float pitch;
+
+        private FakeSpawnPoint(int dimension, double x, double y, double z, float yaw, float pitch) {
+            this.dimension = dimension;
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.yaw = yaw;
+            this.pitch = pitch;
+        }
     }
 
     private static final class DummyNetworkManager implements INetworkManager {

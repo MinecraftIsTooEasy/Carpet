@@ -41,8 +41,9 @@ commands.carpet.tickhealth.section.players=玩家信息同步
 commands.carpet.tickhealth.section.save=自动保存
 commands.carpet.tickhealth.section.other=其他
 
-commands.carpet.player.usage=用法: /player <spawn|kill|remove|list|invincible> ...
-commands.carpet.player.spawn.usage=用法: /player spawn <name>
+commands.carpet.player.usage=用法: /player <spawn|kill|remove|list|invincible|pos> ...
+commands.carpet.player.spawn.usage=用法: /player spawn <name> [x y z]
+commands.carpet.player.spawn.invalid_coordinate=[Player] 坐标格式无效: %s %s %s
 commands.carpet.player.kill.usage=用法: /player kill <name|all>
 commands.carpet.player.error.server_unavailable=[Player] 服务器不可用。
 commands.carpet.player.spawn.invalid_name=[Player] 假人名不合法: %s
@@ -57,6 +58,9 @@ commands.carpet.player.list.empty=[Player] 当前没有在线假人。
 commands.carpet.player.list.header=[Player] 在线假人 (%d):
 commands.carpet.player.list.entry=  - %s
 commands.carpet.player.list.entry.invincible=  - %s [无敌]
+commands.carpet.player.pos.usage=用法: /player pos <name|all>
+commands.carpet.player.pos.entry=[Player] %s 坐标: 维度=%d, x=%s, y=%s, z=%s
+commands.carpet.player.pos.none=[Player] 当前没有在线假人。
 
 commands.carpet.player.invincible.usage=用法：/player invincible <名称|all> [on|off]
 commands.carpet.player.invincible.on=[Player] %s 已开启无敌。
@@ -70,6 +74,8 @@ config.name.carpet.showTickHud=显示 Tick 状态
 config.comment.carpet.showTickHud=在快捷栏盔甲条上方显示当前客户端 tick 速度及与服务器同步状态。仅当数值与默认不同时才会显示。
 config.name.carpet.tpsAdjustStep=TPS 调整步长
 config.comment.carpet.tpsAdjustStep=按下 TPS 加/减快捷键时每次变化的 TPS 数量。范围 0.1 ~ 10000，默认 10。
+config.name.carpet.fakeAutoRespawnSeconds=假人自动重生延迟(秒)
+config.comment.carpet.fakeAutoRespawnSeconds=假人死亡后自动重生前的等待时间。范围 1 ~ 3600 秒，默认 5。
 config.name.carpet.tpsIncreaseKey=TPS +步长
 config.comment.carpet.tpsIncreaseKey=按下时向服务器发送 /tick rate 命令，将目标 TPS 提升一个步长。
 config.name.carpet.tpsDecreaseKey=TPS -步长

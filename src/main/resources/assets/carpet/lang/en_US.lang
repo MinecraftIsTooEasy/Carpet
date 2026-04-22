@@ -41,8 +41,9 @@ commands.carpet.tickhealth.section.players=players
 commands.carpet.tickhealth.section.save=save
 commands.carpet.tickhealth.section.other=other
 
-commands.carpet.player.usage=Usage: /player <spawn|kill|remove|list|invincible> ...
-commands.carpet.player.spawn.usage=Usage: /player spawn <name>
+commands.carpet.player.usage=Usage: /player <spawn|kill|remove|list|invincible|pos> ...
+commands.carpet.player.spawn.usage=Usage: /player spawn <name> [x y z]
+commands.carpet.player.spawn.invalid_coordinate=[Player] Invalid coordinates: %s %s %s
 commands.carpet.player.kill.usage=Usage: /player kill <name|all>
 commands.carpet.player.error.server_unavailable=[Player] Server unavailable.
 commands.carpet.player.spawn.invalid_name=[Player] Invalid fake player name: %s
@@ -57,6 +58,9 @@ commands.carpet.player.list.empty=[Player] No online fake players.
 commands.carpet.player.list.header=[Player] Online fake players (%d):
 commands.carpet.player.list.entry=  - %s
 commands.carpet.player.list.entry.invincible=  - %s [invincible]
+commands.carpet.player.pos.usage=Usage: /player pos <name|all>
+commands.carpet.player.pos.entry=[Player] %s @ dim=%d, x=%s, y=%s, z=%s
+commands.carpet.player.pos.none=[Player] No online fake players.
 
 commands.carpet.player.invincible.usage=Usage: /player invincible <name|all> [on|off]
 commands.carpet.player.invincible.on=[Player] %s is now invincible.
@@ -70,6 +74,8 @@ config.name.carpet.showTickHud=Show Tick HUD
 config.comment.carpet.showTickHud=Display current client tick speed and client-server sync state above the armor bar. Only shown when the value differs from its default.
 config.name.carpet.tpsAdjustStep=TPS adjust step
 config.comment.carpet.tpsAdjustStep=How much the target TPS changes per press of the TPS +/- hotkeys. Range 0.1 - 10000, default 10.
+config.name.carpet.fakeAutoRespawnSeconds=Fake auto respawn delay (seconds)
+config.comment.carpet.fakeAutoRespawnSeconds=Delay before dead fake players automatically respawn. Range 1 - 3600 seconds, default 5.
 config.name.carpet.tpsIncreaseKey=TPS +step
 config.comment.carpet.tpsIncreaseKey=When pressed, sends /tick rate to raise the target TPS by one step.
 config.name.carpet.tpsDecreaseKey=TPS -step

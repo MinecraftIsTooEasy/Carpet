@@ -2,6 +2,20 @@
 
 ---
 
+# Carpet - v1.0.3
+
+- The dummy can now automatically respawn, 
+- with a default interval of 5 seconds (configurable via the manylib menu).
+- It will automatically respawn at the summoned location, and you can enter coordinates to spawn a dummy
+
+---
+
+# Carpet - v1.0.2
+
+- Dummies now support loading chunks
+
+---
+
 # Carpet - v1.0.1
 
 - Added display for Tick Rate multiplier. Disabled by default; it can be enabled via the manylib menu.
