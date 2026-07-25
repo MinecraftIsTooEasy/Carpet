@@ -22,6 +22,16 @@ public class CarpetConfig extends SimpleConfigs {
             "carpet.tpsAdjustStep"
     );
 
+    public static final ConfigDouble tpsAdjustLowerLimit = new ConfigDouble(
+            "carpet.tpsAdjustLowerLimit", 10.0D, 0.1D, 10000.0D, false,
+            "carpet.tpsAdjustLowerLimit"
+    );
+
+    public static final ConfigDouble tpsAdjustUpperLimit = new ConfigDouble(
+            "carpet.tpsAdjustUpperLimit", 200.0D, 0.1D, 10000.0D, false,
+            "carpet.tpsAdjustUpperLimit"
+    );
+
     public static final ConfigDouble fakeAutoRespawnSeconds = new ConfigDouble(
             "carpet.fakeAutoRespawnSeconds", 5.0D, 1.0D, 3600.0D, false,
             "carpet.fakeAutoRespawnSeconds"
@@ -60,7 +70,7 @@ public class CarpetConfig extends SimpleConfigs {
         tabs = new ArrayList<>();
 
         Hud = List.of(showTickHud);
-        Tick = List.of(tpsAdjustStep, fakeAutoRespawnSeconds);
+        Tick = List.of(tpsAdjustStep, tpsAdjustLowerLimit, tpsAdjustUpperLimit, fakeAutoRespawnSeconds);
         Hotkeys = List.of(tpsIncreaseKey, tpsDecreaseKey);
 
         Total.addAll(Hud);

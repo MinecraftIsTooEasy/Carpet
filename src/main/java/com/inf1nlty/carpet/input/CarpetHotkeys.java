@@ -10,9 +10,6 @@ import net.minecraft.Minecraft;
 
 public final class CarpetHotkeys {
 
-    private static final float MIN_TPS = 0.1F;
-    private static final float MAX_TPS = 10000.0F;
-
     private CarpetHotkeys() {}
 
     public static void register() {
@@ -35,8 +32,12 @@ public final class CarpetHotkeys {
             }
 
             double step = CarpetConfig.tpsAdjustStep.getDoubleValue();
+            double configuredLowerLimit = CarpetConfig.tpsAdjustLowerLimit.getDoubleValue();
+            double configuredUpperLimit = CarpetConfig.tpsAdjustUpperLimit.getDoubleValue();
+            double lowerLimit = Math.min(configuredLowerLimit, configuredUpperLimit);
+            double upperLimit = Math.max(configuredLowerLimit, configuredUpperLimit);
             float current = ClientTickRateState.getServerTps();
-            float target = (float) Math.max(MIN_TPS, Math.min(MAX_TPS, current + sign * step));
+            float target = (float) Math.max(lowerLimit, Math.min(upperLimit, current + sign * step));
 
             player.sendChatMessage(String.format("/tick rate %s", formatTps(target)));
             return true;

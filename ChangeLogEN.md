@@ -2,6 +2,12 @@
 
 ---
 
+# Carpet - v1.0.4
+
+- Added configurable limits for the TPS +/- hotkeys. The defaults are 10 TPS minimum and 200 TPS maximum, and both can be changed in the ManyLib menu.
+
+---
+
 # Carpet - v1.0.3
 
 - The dummy can now automatically respawn, 
