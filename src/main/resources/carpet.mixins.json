@@ -19,5 +19,8 @@
     "ServerConfigurationManagerTickHealthMixin",
     "ServerConfigurationManagerClientRateSyncMixin",
     "EntityPlayerInvincibleMixin"
-  ]
+  ],
+  "overwrites": {
+    "requireAnnotations": true
+  }
 }
