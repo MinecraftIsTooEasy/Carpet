@@ -2,6 +2,15 @@
 
 ---
 
+# Carpet - v1.0.5
+
+- Added fake-player actions, inventory management, automatic feeding and save restoration.
+- Added commands for rules, log subscriptions, hopper counters, spawn diagnostics, profiling and building. See the [original mod's MCMOD page](https://www.mcmod.cn/class/2361.html) for details.
+- Improved command completion and chat interactions; added tool durability protection for fake players.
+- Now requires RustedIronCore 1.6.0+.
+
+---
+
 # Carpet - v1.0.4
 
 - Added configurable limits for the TPS +/- hotkeys. The defaults are 10 TPS minimum and 200 TPS maximum, and both can be changed in the ManyLib menu.
