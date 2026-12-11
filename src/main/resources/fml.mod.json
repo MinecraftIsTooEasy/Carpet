@@ -5,7 +5,7 @@
   "depends": {
     "fishmodloader": ">=3.0.0",
     "many-lib": ">=2.3.0",
-    "rusted_iron_core": ">=1.5.0"
+    "rusted_iron_core": ">=1.6.0"
   },
   "environment": "*",
   "name": "${name}",
@@ -18,10 +18,10 @@
   "icon": "assets/carpet/icon.png",
   "entrypoints": {
     "main": [
-      "com.inf1nlty.carpet.CarpetMod"
+      "carpet.CarpetMod"
     ],
     "modmenu": [
-      "com.inf1nlty.carpet.compat.ModMenuImpl"
+      "carpet.compat.ModMenuImpl"
     ]
   },
   "mixins": [
